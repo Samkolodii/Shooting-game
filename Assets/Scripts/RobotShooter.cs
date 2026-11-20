@@ -5,6 +5,7 @@ public class RobotShooter : MonoBehaviour
     public float secondsBetweenShots = 2f;
     public float hitChance = 0.3f;
     public float damage = 20f;
+    public float shootRange = 50f;
 
     public Color flashColor = Color.red;
     public float flashTime = 0.1f;
@@ -55,6 +56,9 @@ public class RobotShooter : MonoBehaviour
         Vector3 from = transform.position + Vector3.up;
         Vector3 to = player.position + Vector3.up;
 
+        if (Vector3.Distance(from, to) > shootRange)
+            return false;
+
         if (Physics.Linecast(from, to, out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             return hit.collider.GetComponentInParent<Movement>() != null;
         return true;
@@ -81,7 +85,7 @@ public class RobotShooter : MonoBehaviour
         Vector3 from = transform.position + Vector3.up;
         Vector3 direction = (player.position + Vector3.up) - from;
 
-        if (Physics.Raycast(from, direction, out RaycastHit hit))
+        if (Physics.Raycast(from, direction, out RaycastHit hit, shootRange))
         {
             Movement target = hit.collider.GetComponentInParent<Movement>();
             if (target != null)

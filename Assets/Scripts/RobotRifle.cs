@@ -17,4 +17,6 @@ public class RobotRifle : Weapon
         flashBrightness = 5f;
         flashColor = new Color(0.4f, 0.8f, 1f);
     }
+    
 }
+    

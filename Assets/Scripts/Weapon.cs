@@ -25,6 +25,7 @@ public abstract class Weapon : MonoBehaviour
     public bool IsReloading => reloading;
     public float CooldownLeft => reloading ? Mathf.Max(0f, reloadEndTime - Time.time) : 0f;
     public int ShotsLeft => shotsBeforeOverheat - shotsFired;
+    public bool IsEmpty => shotsFired >= shotsBeforeOverheat;
 
     public abstract void Reset();
 
@@ -50,6 +51,8 @@ public abstract class Weapon : MonoBehaviour
             shotsFired = 0;
             reloading = false;
         }
+        
+        if(shotsFired == shotsBeforeOverheat){Reload();}
     }
 
     public void Reload()
@@ -63,7 +66,7 @@ public abstract class Weapon : MonoBehaviour
 
     public bool Shoot()
     {
-        if (reloading || shotsFired >= shotsBeforeOverheat || Time.time < nextShotTime)
+        if (reloading || IsEmpty || Time.time < nextShotTime)
             return false;
 
         nextShotTime = Time.time + 1f / shotsPerSecond;
@@ -82,12 +85,12 @@ public abstract class Weapon : MonoBehaviour
 
     void HideFlash()
     {
-        muzzleFlash.enabled = false;
+        if (muzzleFlash != null)
+            muzzleFlash.enabled = false;
     }
 
     void OnDisable()
     {
-        if (muzzleFlash != null)
-            muzzleFlash.enabled = false;
+        HideFlash();
     }
 }
